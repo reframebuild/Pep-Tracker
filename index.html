@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Peptide Tracker</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<style>
+  body { font-family: system-ui, sans-serif; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 4px; }
+</style>
+</head>
+<body class="bg-stone-100">
+<div id="root"></div>
+<script>
+const { useState, useMemo, useEffect } = React;
+function Icon({ children, size = 16 }) {
+  return /* @__PURE__ */ React.createElement(
+    "svg",
+    {
+      width: size,
+      height: size,
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      strokeWidth: "2",
+      strokeLinecap: "round",
+      strokeLinejoin: "round"
+    },
+    children
+  );
+}
+const IconPlus = (p) => /* @__PURE__ */ React.createElement(Icon, { ...p }, /* @__PURE__ */ React.createElement("path", { d: "M5 12h14M12 5v14" }));
+const IconX = (p) => /* @__PURE__ */ React.createElement(Icon, { ...p }, /* @__PURE__ */ React.createElement("path", { d: "M18 6 6 18" }), /* @__PURE__ */ React.createElement("path", { d: "M6 6l12 12" }));
+const IconTrash = (p) => /* @__PURE__ */ React.createElement(Icon, { ...p }, /* @__PURE__ */ React.createElement("path", { d: "M3 6h18" }), /* @__PURE__ */ React.createElement("path", { d: "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" }), /* @__PURE__ */ React.createElement("path", { d: "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" }), /* @__PURE__ */ React.createElement("line", { x1: "10", y1: "11", x2: "10", y2: "17" }), /* @__PURE__ */ React.createElement("line", { x1: "14", y1: "11", x2: "14", y2: "17" }));
+const IconChevronLeft = (p) => /* @__PURE__ */ React.createElement(Icon, { ...p }, /* @__PURE__ */ React.createElement("path", { d: "M15 18l-6-6 6-6" }));
+const IconChevronRight = (p) => /* @__PURE__ */ React.createElement(Icon, { ...p }, /* @__PURE__ */ React.createElement("path", { d: "M9 18l6-6-6-6" }));
+const IconCalendar = (p) => /* @__PURE__ */ React.createElement(Icon, { ...p }, /* @__PURE__ */ React.createElement("rect", { x: "3", y: "4", width: "18", height: "18", rx: "2" }), /* @__PURE__ */ React.createElement("path", { d: "M16 2v4M8 2v4M3 10h18" }));
+const IconList = (p) => /* @__PURE__ */ React.createElement(Icon, { ...p }, /* @__PURE__ */ React.createElement("line", { x1: "8", y1: "6", x2: "21", y2: "6" }), /* @__PURE__ */ React.createElement("line", { x1: "8", y1: "12", x2: "21", y2: "12" }), /* @__PURE__ */ React.createElement("line", { x1: "8", y1: "18", x2: "21", y2: "18" }), /* @__PURE__ */ React.createElement("line", { x1: "3", y1: "6", x2: "3.01", y2: "6" }), /* @__PURE__ */ React.createElement("line", { x1: "3", y1: "12", x2: "3.01", y2: "12" }), /* @__PURE__ */ React.createElement("line", { x1: "3", y1: "18", x2: "3.01", y2: "18" }));
+const IconFlask = (p) => /* @__PURE__ */ React.createElement(Icon, { ...p }, /* @__PURE__ */ React.createElement("path", { d: "M10 2v6.5L4.5 20a1 1 0 0 0 .9 1.5h13.2a1 1 0 0 0 .9-1.5L14 8.5V2" }), /* @__PURE__ */ React.createElement("path", { d: "M8.5 2h7" }), /* @__PURE__ */ React.createElement("path", { d: "M7 16h10" }));
+const IconSyringe = (p) => /* @__PURE__ */ React.createElement(Icon, { ...p }, /* @__PURE__ */ React.createElement("path", { d: "m18 2 4 4" }), /* @__PURE__ */ React.createElement("path", { d: "m17 7 3-3" }), /* @__PURE__ */ React.createElement("path", { d: "M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-1.6-1.6c-1-1-1-2.5 0-3.4L14 4" }), /* @__PURE__ */ React.createElement("path", { d: "m9 11 4 4" }), /* @__PURE__ */ React.createElement("path", { d: "m5 19-3 3" }), /* @__PURE__ */ React.createElement("path", { d: "m14 4 3 3" }));
+const IconRepeat = (p) => /* @__PURE__ */ React.createElement(Icon, { ...p }, /* @__PURE__ */ React.createElement("path", { d: "m17 2 4 4-4 4" }), /* @__PURE__ */ React.createElement("path", { d: "M3 11v-1a4 4 0 0 1 4-4h14" }), /* @__PURE__ */ React.createElement("path", { d: "m7 22-4-4 4-4" }), /* @__PURE__ */ React.createElement("path", { d: "M21 13v1a4 4 0 0 1-4 4H3" }));
+const IconDownload = (p) => /* @__PURE__ */ React.createElement(Icon, { ...p }, /* @__PURE__ */ React.createElement("path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" }), /* @__PURE__ */ React.createElement("path", { d: "M7 10l5 5 5-5" }), /* @__PURE__ */ React.createElement("path", { d: "M12 15V3" }));
+const IconUpload = (p) => /* @__PURE__ */ React.createElement(Icon, { ...p }, /* @__PURE__ */ React.createElement("path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" }), /* @__PURE__ */ React.createElement("path", { d: "M17 8l-5-5-5 5" }), /* @__PURE__ */ React.createElement("path", { d: "M12 3v12" }));
+const PALETTE = ["#B0473E", "#3E7C59", "#3B6FA0", "#A6672B", "#7A5CA8", "#4A9B96", "#B8863F", "#8A5A7C"];
+const WEEKDAY_LABELS = ["S", "M", "T", "W", "T", "F", "S"];
+const STORAGE_KEY = "peptide-tracker-data-v1";
+const pad = (n) => String(n).padStart(2, "0");
+const todayStr = () => {
+  const d = /* @__PURE__ */ new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+const uid = () => Math.random().toString(36).slice(2, 9);
+function daysBetween(aStr, bStr) {
+  const a = /* @__PURE__ */ new Date(aStr + "T00:00:00");
+  const b = /* @__PURE__ */ new Date(bStr + "T00:00:00");
+  return Math.round((b - a) / 864e5);
+}
+function concPerMl(vialMg, bacMl) {
+  if (!bacMl || bacMl <= 0) return 0;
+  return vialMg * 1e3 / bacMl;
+}
+function unitsForDose(mcg, vialMg, bacMl) {
+  const conc = concPerMl(vialMg, bacMl);
+  if (!conc || !mcg) return 0;
+  return mcg / conc * 100;
+}
+function fmtUnits(u) {
+  if (!isFinite(u) || u <= 0) return "\u2014";
+  const r = Math.round(u * 10) / 10;
+  return r % 1 === 0 ? `${r.toFixed(0)}u` : `${r.toFixed(1)}u`;
+}
+function fmtNum(n) {
+  if (!isFinite(n)) return "\u2014";
+  const r = Math.round(n * 100) / 100;
+  return r % 1 === 0 ? r.toFixed(0) : String(r);
+}
+function toDays(value, unit) {
+  const v = Number(value) || 0;
+  if (unit === "weeks") return v * 7;
+  if (unit === "months") return v * 30;
+  return v;
+}
+function isActiveOnDate(p, dateStr) {
+  const cycle = p.cycle;
+  const diff = daysBetween(cycle.startDate, dateStr);
+  if (diff < 0) return false;
+  const onDays = toDays(cycle.onValue, cycle.onUnit);
+  const offDays = toDays(cycle.offValue, cycle.offUnit);
+  const cycleLen = onDays + offDays;
+  if (cycleLen <= 0) return false;
+  const pos = (diff % cycleLen + cycleLen) % cycleLen;
+  if (pos >= onDays) return false;
+  const protocol = p.protocol;
+  if (protocol.mode === "daily") return true;
+  if (protocol.mode === "weekdays") return protocol.weekdays.includes((/* @__PURE__ */ new Date(dateStr + "T00:00:00")).getDay());
+  if (protocol.mode === "interval") {
+    const n = Math.max(1, Number(protocol.intervalDays) || 1);
+    return diff % n === 0;
+  }
+  return false;
+}
+function protocolSummary(p) {
+  const pr = p.protocol;
+  if (pr.mode === "daily") return "Every day";
+  if (pr.mode === "interval") return `Every ${pr.intervalDays} day${Number(pr.intervalDays) === 1 ? "" : "s"}`;
+  if (pr.mode === "weekdays") {
+    if (pr.weekdays.length === 0) return "No days selected";
+    if (pr.weekdays.length === 7) return "Every day";
+    return pr.weekdays.slice().sort().map((d) => WEEKDAY_LABELS[d]).join(" ");
+  }
+  return "";
+}
+function cycleSummary(p) {
+  const c = p.cycle;
+  if (!Number(c.offValue)) return `Ongoing, started ${c.startDate}`;
+  return `Run ${c.onValue} ${c.onUnit} on / ${c.offValue} ${c.offUnit} off, started ${c.startDate}`;
+}
+function doseSummary(p) {
+  var _a, _b;
+  const bits = [];
+  if ((_a = p.am) == null ? void 0 : _a.enabled) bits.push(`AM ${fmtNum(p.am.mcg)}mcg (${fmtUnits(unitsForDose(p.am.mcg, p.vialMg, p.bacWaterMl))})`);
+  if ((_b = p.pm) == null ? void 0 : _b.enabled) bits.push(`PM ${fmtNum(p.pm.mcg)}mcg (${fmtUnits(unitsForDose(p.pm.mcg, p.vialMg, p.bacWaterMl))})`);
+  return bits.length ? bits.join(" \xB7 ") : "No dose set";
+}
+function seedPeptides() {
+  return [
+    {
+      id: uid(),
+      name: "BPC-157",
+      color: PALETTE[0],
+      vialMg: 5,
+      bacWaterMl: 3,
+      am: { enabled: true, mcg: 250 },
+      pm: { enabled: true, mcg: 250 },
+      protocol: { mode: "daily", weekdays: [0, 1, 2, 3, 4, 5, 6], intervalDays: 1 },
+      cycle: { onValue: 6, onUnit: "weeks", offValue: 2, offUnit: "weeks", startDate: todayStr() }
+    },
+    {
+      id: uid(),
+      name: "Ipamorelin",
+      color: PALETTE[2],
+      vialMg: 2,
+      bacWaterMl: 2,
+      am: { enabled: false, mcg: 0 },
+      pm: { enabled: true, mcg: 300 },
+      protocol: { mode: "weekdays", weekdays: [1, 2, 3, 4, 5], intervalDays: 1 },
+      cycle: { onValue: 3, onUnit: "months", offValue: 4, offUnit: "weeks", startDate: todayStr() }
+    }
+  ];
+}
+function usePersistentPeptides() {
+  const [peptides, setPeptides] = useState(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {
+    }
+    return seedPeptides();
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(peptides));
+    } catch (e) {
+    }
+  }, [peptides]);
+  return [peptides, setPeptides];
+}
+function ColorDot({ color, size = 10 }) {
+  return /* @__PURE__ */ React.createElement("span", { style: { display: "inline-block", width: size, height: size, borderRadius: 999, backgroundColor: color, flexShrink: 0 } });
+}
+function PeptideCard({ p, onOpen, onDelete }) {
+  return /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      onClick: () => onOpen(p.id),
+      style: { borderLeft: `5px solid ${p.color}` },
+      className: "bg-white rounded-md shadow-sm border border-stone-200 p-3 flex items-start justify-between cursor-pointer active:scale-[0.99] transition-transform"
+    },
+    /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(ColorDot, { color: p.color, size: 12 }), /* @__PURE__ */ React.createElement("h3", { className: "font-semibold text-stone-800 truncate", style: { fontFamily: "Georgia, serif" } }, p.name)), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-stone-500 mt-1 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(IconFlask, { size: 12 }), fmtNum(p.vialMg), "mg vial in ", fmtNum(p.bacWaterMl), "mL BAC \u2192 ", fmtNum(concPerMl(p.vialMg, p.bacWaterMl)), "mcg/mL"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-stone-700 mt-1 font-mono" }, doseSummary(p)), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-stone-500 mt-1 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(IconRepeat, { size: 12 }), " ", protocolSummary(p)), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-stone-400 mt-0.5" }, cycleSummary(p))),
+    /* @__PURE__ */ React.createElement("button", { onClick: (e) => {
+      e.stopPropagation();
+      onDelete(p.id);
+    }, className: "text-stone-300 hover:text-red-500 p-1 shrink-0", "aria-label": `Delete ${p.name}` }, /* @__PURE__ */ React.createElement(IconTrash, { size: 16 }))
+  );
+}
+function CalendarView({ peptides, month, onOpen, onMonthChange }) {
+  const year = month.getFullYear();
+  const mo = month.getMonth();
+  const firstOfMonth = new Date(year, mo, 1);
+  const startWeekday = firstOfMonth.getDay();
+  const daysInMonth = new Date(year, mo + 1, 0).getDate();
+  const todayIso = todayStr();
+  const cells = [];
+  for (let i = 0; i < startWeekday; i++) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+  const monthLabel = firstOfMonth.toLocaleDateString(void 0, { month: "long", year: "numeric" });
+  return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-3" }, /* @__PURE__ */ React.createElement("button", { onClick: () => onMonthChange(new Date(year, mo - 1, 1)), className: "p-2 rounded-full hover:bg-stone-100 text-stone-600", "aria-label": "Previous month" }, /* @__PURE__ */ React.createElement(IconChevronLeft, { size: 18 })), /* @__PURE__ */ React.createElement("h2", { className: "font-semibold text-stone-800", style: { fontFamily: "Georgia, serif" } }, monthLabel), /* @__PURE__ */ React.createElement("button", { onClick: () => onMonthChange(new Date(year, mo + 1, 1)), className: "p-2 rounded-full hover:bg-stone-100 text-stone-600", "aria-label": "Next month" }, /* @__PURE__ */ React.createElement(IconChevronRight, { size: 18 }))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-7 gap-1 mb-1" }, WEEKDAY_LABELS.map((d, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "text-center text-xs font-medium text-stone-400" }, d))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-7 gap-1" }, cells.map((d, idx) => {
+    if (d === null) return /* @__PURE__ */ React.createElement("div", { key: idx });
+    const dateIso = `${year}-${pad(mo + 1)}-${pad(d)}`;
+    const isToday = dateIso === todayIso;
+    const active = peptides.filter((p) => isActiveOnDate(p, dateIso));
+    const amActive = active.filter((p) => {
+      var _a;
+      return (_a = p.am) == null ? void 0 : _a.enabled;
+    });
+    const pmActive = active.filter((p) => {
+      var _a;
+      return (_a = p.pm) == null ? void 0 : _a.enabled;
+    });
+    return /* @__PURE__ */ React.createElement("div", { key: idx, className: "border border-stone-200 rounded-sm bg-white flex flex-col justify-between overflow-hidden", style: { minHeight: 78, padding: 3 } }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-0.5" }, /* @__PURE__ */ React.createElement("span", { className: "self-end font-mono", style: {
+      fontSize: 10,
+      color: isToday ? "#fff" : "#78716c",
+      backgroundColor: isToday ? "#3B6FA0" : "transparent",
+      borderRadius: isToday ? 999 : 0,
+      width: isToday ? 16 : "auto",
+      height: isToday ? 16 : "auto",
+      textAlign: "center",
+      lineHeight: isToday ? "16px" : "normal"
+    } }, d), amActive.map((p) => /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: p.id + "am",
+        onClick: () => onOpen(p.id),
+        style: { backgroundColor: p.color, fontSize: 9 },
+        className: "text-white rounded-sm px-1 leading-tight text-left truncate w-full",
+        title: `${p.name} AM`
+      },
+      p.name.slice(0, 8),
+      " ",
+      fmtUnits(unitsForDose(p.am.mcg, p.vialMg, p.bacWaterMl))
+    ))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-0.5" }, pmActive.map((p) => /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: p.id + "pm",
+        onClick: () => onOpen(p.id),
+        style: { backgroundColor: p.color, fontSize: 9, opacity: 0.85 },
+        className: "text-white rounded-sm px-1 leading-tight text-left truncate w-full",
+        title: `${p.name} PM`
+      },
+      p.name.slice(0, 8),
+      " ",
+      fmtUnits(unitsForDose(p.pm.mcg, p.vialMg, p.bacWaterMl))
+    ))));
+  })), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1 mt-1 text-[11px] text-stone-400" }, /* @__PURE__ */ React.createElement("span", null, "Top = AM dose \xB7 Bottom = PM dose \xB7 label shows units to draw")));
+}
+function PeptideModal({ peptide, isNew, onSave, onCancel, onDelete }) {
+  const [form, setForm] = useState(() => JSON.parse(JSON.stringify(peptide)));
+  const set = (patch) => setForm((f) => ({ ...f, ...patch }));
+  const setDose = (key, patch) => setForm((f) => ({ ...f, [key]: { ...f[key], ...patch } }));
+  const setProtocol = (patch) => setForm((f) => ({ ...f, protocol: { ...f.protocol, ...patch } }));
+  const setCycle = (patch) => setForm((f) => ({ ...f, cycle: { ...f.cycle, ...patch } }));
+  const toggleWeekday = (dow) => {
+    setForm((f) => {
+      const has = f.protocol.weekdays.includes(dow);
+      const weekdays = has ? f.protocol.weekdays.filter((d) => d !== dow) : [...f.protocol.weekdays, dow];
+      return { ...f, protocol: { ...f.protocol, weekdays } };
+    });
+  };
+  const conc = concPerMl(Number(form.vialMg) || 0, Number(form.bacWaterMl) || 0);
+  const amUnits = unitsForDose(Number(form.am.mcg) || 0, Number(form.vialMg) || 0, Number(form.bacWaterMl) || 0);
+  const pmUnits = unitsForDose(Number(form.pm.mcg) || 0, Number(form.vialMg) || 0, Number(form.bacWaterMl) || 0);
+  const canSave = form.name.trim().length > 0 && Number(form.vialMg) > 0 && Number(form.bacWaterMl) > 0;
+  return /* @__PURE__ */ React.createElement("div", { className: "fixed inset-0 bg-black/40 flex items-end sm:items-center justify-center z-50 p-0 sm:p-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white w-full sm:max-w-md sm:rounded-lg rounded-t-2xl max-h-[92vh] overflow-y-auto shadow-xl" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between px-4 py-3 border-b border-stone-200 sticky top-0 bg-white" }, /* @__PURE__ */ React.createElement("h2", { className: "font-semibold text-stone-800", style: { fontFamily: "Georgia, serif" } }, isNew ? "Add Peptide" : "Edit Peptide"), /* @__PURE__ */ React.createElement("button", { onClick: onCancel, className: "text-stone-400 hover:text-stone-700 p-1" }, /* @__PURE__ */ React.createElement(IconX, { size: 20 }))), /* @__PURE__ */ React.createElement("div", { className: "p-4 space-y-5" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-medium text-stone-500" }, "Name"), /* @__PURE__ */ React.createElement("input", { value: form.name, onChange: (e) => set({ name: e.target.value }), className: "mt-1 w-full border border-stone-300 rounded-md px-3 py-2 text-sm", placeholder: "e.g. BPC-157" }), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 mt-2" }, PALETTE.map((c) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: c,
+      onClick: () => set({ color: c }),
+      style: { backgroundColor: c, outline: form.color === c ? "2px solid #292524" : "none", outlineOffset: 2 },
+      className: "w-6 h-6 rounded-full",
+      "aria-label": `color ${c}`
+    }
+  )))), /* @__PURE__ */ React.createElement("div", { className: "bg-stone-50 rounded-md p-3 border border-stone-200" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-semibold text-stone-500 mb-2 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(IconFlask, { size: 13 }), " Reconstitution"), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "text-xs text-stone-500" }, "Vial strength (mg)"), /* @__PURE__ */ React.createElement("input", { type: "number", step: "0.1", value: form.vialMg, onChange: (e) => set({ vialMg: e.target.value }), className: "mt-1 w-full border border-stone-300 rounded-md px-2 py-1.5 text-sm" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "text-xs text-stone-500" }, "BAC water (mL)"), /* @__PURE__ */ React.createElement("input", { type: "number", step: "0.1", value: form.bacWaterMl, onChange: (e) => set({ bacWaterMl: e.target.value }), className: "mt-1 w-full border border-stone-300 rounded-md px-2 py-1.5 text-sm" }))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-stone-500 mt-2 font-mono" }, "Concentration: ", fmtNum(conc), " mcg/mL")), /* @__PURE__ */ React.createElement("div", { className: "bg-stone-50 rounded-md p-3 border border-stone-200 space-y-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-semibold text-stone-500 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(IconSyringe, { size: 13 }), " Dose & units to draw ", /* @__PURE__ */ React.createElement("span", { className: "font-normal text-stone-400" }, "(U-100 syringe)")), ["am", "pm"].map((key) => /* @__PURE__ */ React.createElement("div", { key, className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-1 text-xs w-14 shrink-0" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: form[key].enabled, onChange: (e) => setDose(key, { enabled: e.target.checked }) }), key.toUpperCase()), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "number",
+      step: "1",
+      disabled: !form[key].enabled,
+      value: form[key].mcg,
+      onChange: (e) => setDose(key, { mcg: e.target.value }),
+      className: "border border-stone-300 rounded-md px-2 py-1.5 text-sm w-24 disabled:bg-stone-100 disabled:text-stone-300",
+      placeholder: "mcg"
+    }
+  ), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-stone-500" }, "mcg"), /* @__PURE__ */ React.createElement("span", { className: "ml-auto text-sm font-mono font-semibold", style: { color: form[key].enabled ? form.color : "#d6d3d1" } }, form[key].enabled ? fmtUnits(key === "am" ? amUnits : pmUnits) : "\u2014"))), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-stone-400" }, "Units update automatically as dose or reconstitution changes.")), /* @__PURE__ */ React.createElement("div", { className: "bg-stone-50 rounded-md p-3 border border-stone-200 space-y-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-semibold text-stone-500 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(IconRepeat, { size: 13 }), " Protocol ", /* @__PURE__ */ React.createElement("span", { className: "font-normal text-stone-400" }, `(how often, on days you're "on")`)), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, [{ mode: "daily", label: "Every day" }, { mode: "weekdays", label: "Specific days" }, { mode: "interval", label: "Every N days" }].map((opt) => /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      key: opt.mode,
+      onClick: () => setProtocol({ mode: opt.mode }),
+      className: `text-xs px-2.5 py-1.5 rounded-md border ${form.protocol.mode === opt.mode ? "text-white border-transparent" : "text-stone-600 border-stone-300 bg-white"}`,
+      style: form.protocol.mode === opt.mode ? { backgroundColor: form.color } : {}
+    },
+    opt.label
+  ))), form.protocol.mode === "weekdays" && /* @__PURE__ */ React.createElement("div", { className: "flex gap-1.5" }, WEEKDAY_LABELS.map((label, dow) => {
+    const active = form.protocol.weekdays.includes(dow);
+    return /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: dow,
+        onClick: () => toggleWeekday(dow),
+        className: "w-8 h-8 rounded-full text-xs font-medium border",
+        style: active ? { backgroundColor: form.color, color: "#fff", borderColor: form.color } : { color: "#78716c", borderColor: "#d6d3d1", backgroundColor: "#fff" }
+      },
+      label
+    );
+  })), form.protocol.mode === "interval" && /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs text-stone-500" }, "Take dose every"), /* @__PURE__ */ React.createElement("input", { type: "number", min: "1", value: form.protocol.intervalDays, onChange: (e) => setProtocol({ intervalDays: e.target.value }), className: "border border-stone-300 rounded-md px-2 py-1.5 text-sm w-16" }), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-stone-500" }, "day(s) \u2014 e.g. 2 = every other day"))), /* @__PURE__ */ React.createElement("div", { className: "bg-stone-50 rounded-md p-3 border border-stone-200" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-semibold text-stone-500 mb-2 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(IconCalendar, { size: 13 }), " Cycle ", /* @__PURE__ */ React.createElement("span", { className: "font-normal text-stone-400" }, "(how long you run this protocol before a break)")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "text-xs text-stone-500" }, "Run for"), /* @__PURE__ */ React.createElement("div", { className: "flex gap-1 mt-1" }, /* @__PURE__ */ React.createElement("input", { type: "number", value: form.cycle.onValue, onChange: (e) => setCycle({ onValue: e.target.value }), className: "w-16 border border-stone-300 rounded-md px-2 py-1.5 text-sm" }), /* @__PURE__ */ React.createElement("select", { value: form.cycle.onUnit, onChange: (e) => setCycle({ onUnit: e.target.value }), className: "border border-stone-300 rounded-md px-1 py-1.5 text-sm flex-1" }, /* @__PURE__ */ React.createElement("option", { value: "days" }, "days"), /* @__PURE__ */ React.createElement("option", { value: "weeks" }, "weeks"), /* @__PURE__ */ React.createElement("option", { value: "months" }, "months")))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "text-xs text-stone-500" }, "Then break for"), /* @__PURE__ */ React.createElement("div", { className: "flex gap-1 mt-1" }, /* @__PURE__ */ React.createElement("input", { type: "number", value: form.cycle.offValue, onChange: (e) => setCycle({ offValue: e.target.value }), className: "w-16 border border-stone-300 rounded-md px-2 py-1.5 text-sm" }), /* @__PURE__ */ React.createElement("select", { value: form.cycle.offUnit, onChange: (e) => setCycle({ offUnit: e.target.value }), className: "border border-stone-300 rounded-md px-1 py-1.5 text-sm flex-1" }, /* @__PURE__ */ React.createElement("option", { value: "days" }, "days"), /* @__PURE__ */ React.createElement("option", { value: "weeks" }, "weeks"), /* @__PURE__ */ React.createElement("option", { value: "months" }, "months"))))), /* @__PURE__ */ React.createElement("div", { className: "mt-3" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs text-stone-500" }, "Cycle start date"), /* @__PURE__ */ React.createElement("input", { type: "date", value: form.cycle.startDate, onChange: (e) => setCycle({ startDate: e.target.value }), className: "mt-1 w-full border border-stone-300 rounded-md px-2 py-1.5 text-sm" })), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-stone-400 mt-2" }, Number(form.cycle.offValue) > 0 ? `Repeats: ${form.cycle.onValue} ${form.cycle.onUnit} on this protocol, then ${form.cycle.offValue} ${form.cycle.offUnit} off, over and over from the start date.` : "Break set to 0 \u2014 this protocol runs continuously with no cycle-off period."))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 px-4 py-3 border-t border-stone-200 sticky bottom-0 bg-white" }, !isNew && /* @__PURE__ */ React.createElement("button", { onClick: () => onDelete(form.id), className: "text-red-500 text-sm font-medium px-3 py-2 rounded-md hover:bg-red-50 mr-auto" }, "Delete"), /* @__PURE__ */ React.createElement("button", { onClick: onCancel, className: "text-stone-500 text-sm font-medium px-3 py-2 rounded-md hover:bg-stone-100" }, "Cancel"), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      disabled: !canSave,
+      onClick: () => onSave({
+        ...form,
+        vialMg: Number(form.vialMg) || 0,
+        bacWaterMl: Number(form.bacWaterMl) || 0,
+        am: { enabled: form.am.enabled, mcg: Number(form.am.mcg) || 0 },
+        pm: { enabled: form.pm.enabled, mcg: Number(form.pm.mcg) || 0 },
+        protocol: { mode: form.protocol.mode, weekdays: form.protocol.weekdays, intervalDays: Number(form.protocol.intervalDays) || 1 },
+        cycle: { onValue: Number(form.cycle.onValue) || 0, onUnit: form.cycle.onUnit, offValue: Number(form.cycle.offValue) || 0, offUnit: form.cycle.offUnit, startDate: form.cycle.startDate }
+      }),
+      className: "text-white text-sm font-semibold px-4 py-2 rounded-md disabled:opacity-40",
+      style: { backgroundColor: "#3B6FA0" }
+    },
+    "Save"
+  ))));
+}
+function App() {
+  const [peptides, setPeptides] = usePersistentPeptides();
+  const [view, setView] = useState("list");
+  const [editingId, setEditingId] = useState(null);
+  const [creating, setCreating] = useState(false);
+  const [month, setMonth] = useState(() => {
+    const d = /* @__PURE__ */ new Date();
+    return new Date(d.getFullYear(), d.getMonth(), 1);
+  });
+  const fileInputRef = React.useRef(null);
+  const editingPeptide = useMemo(() => peptides.find((p) => p.id === editingId), [peptides, editingId]);
+  const handleSave = (updated) => {
+    setPeptides((prev) => {
+      const exists = prev.some((p) => p.id === updated.id);
+      return exists ? prev.map((p) => p.id === updated.id ? updated : p) : [...prev, updated];
+    });
+    setEditingId(null);
+    setCreating(false);
+  };
+  const handleDelete = (id) => {
+    setPeptides((prev) => prev.filter((p) => p.id !== id));
+    setEditingId(null);
+    setCreating(false);
+  };
+  const newPeptideTemplate = () => ({
+    id: uid(),
+    name: "",
+    color: PALETTE[peptides.length % PALETTE.length],
+    vialMg: 5,
+    bacWaterMl: 2,
+    am: { enabled: true, mcg: 0 },
+    pm: { enabled: false, mcg: 0 },
+    protocol: { mode: "daily", weekdays: [0, 1, 2, 3, 4, 5, 6], intervalDays: 1 },
+    cycle: { onValue: 4, onUnit: "weeks", offValue: 0, offUnit: "weeks", startDate: todayStr() }
+  });
+  const handleExport = () => {
+    const blob = new Blob([JSON.stringify(peptides, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `peptide-tracker-backup-${todayStr()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+  const handleImportFile = (e) => {
+    var _a;
+    const file = (_a = e.target.files) == null ? void 0 : _a[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (Array.isArray(data)) setPeptides(data);
+        else alert("That file doesn't look like a valid backup.");
+      } catch (err) {
+        alert("Couldn't read that file \u2014 is it a peptide tracker backup?");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: "min-h-screen bg-stone-100" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-2xl mx-auto px-4 pt-6 pb-24" }, /* @__PURE__ */ React.createElement("header", { className: "mb-5 flex items-start justify-between gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h1", { className: "text-2xl font-bold text-stone-800", style: { fontFamily: "Georgia, serif" } }, "Peptide Tracker"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-stone-500 mt-0.5" }, "Reconstitution, dosing, protocol & cycle at a glance")), /* @__PURE__ */ React.createElement("div", { className: "flex gap-1 shrink-0" }, /* @__PURE__ */ React.createElement("button", { onClick: handleExport, title: "Export backup", className: "p-2 rounded-md border border-stone-200 bg-white text-stone-500 hover:text-stone-800" }, /* @__PURE__ */ React.createElement(IconDownload, { size: 16 })), /* @__PURE__ */ React.createElement("button", { onClick: () => {
+    var _a;
+    return (_a = fileInputRef.current) == null ? void 0 : _a.click();
+  }, title: "Import backup", className: "p-2 rounded-md border border-stone-200 bg-white text-stone-500 hover:text-stone-800" }, /* @__PURE__ */ React.createElement(IconUpload, { size: 16 })), /* @__PURE__ */ React.createElement("input", { ref: fileInputRef, type: "file", accept: "application/json", onChange: handleImportFile, className: "hidden" }))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "inline-flex bg-white rounded-md border border-stone-200 p-0.5" }, /* @__PURE__ */ React.createElement("button", { onClick: () => setView("list"), className: `flex items-center gap-1 px-3 py-1.5 rounded text-sm font-medium ${view === "list" ? "bg-stone-800 text-white" : "text-stone-500"}` }, /* @__PURE__ */ React.createElement(IconList, { size: 14 }), " List"), /* @__PURE__ */ React.createElement("button", { onClick: () => setView("calendar"), className: `flex items-center gap-1 px-3 py-1.5 rounded text-sm font-medium ${view === "calendar" ? "bg-stone-800 text-white" : "text-stone-500"}` }, /* @__PURE__ */ React.createElement(IconCalendar, { size: 14 }), " Calendar")), /* @__PURE__ */ React.createElement("button", { onClick: () => setCreating(true), className: "flex items-center gap-1 text-sm font-semibold text-white px-3 py-1.5 rounded-md", style: { backgroundColor: "#3B6FA0" } }, /* @__PURE__ */ React.createElement(IconPlus, { size: 16 }), " Add")), view === "list" ? peptides.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "text-center py-16 text-stone-400 text-sm" }, "No peptides yet. Tap Add to create one.") : /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, peptides.map((p) => /* @__PURE__ */ React.createElement(PeptideCard, { key: p.id, p, onOpen: setEditingId, onDelete: handleDelete }))) : /* @__PURE__ */ React.createElement(CalendarView, { peptides, month, onOpen: setEditingId, onMonthChange: setMonth }), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-stone-400 text-center mt-8" }, "Your data is saved privately in this browser only. Use the export button to back it up or move it to another device.")), (editingPeptide || creating) && /* @__PURE__ */ React.createElement(
+    PeptideModal,
+    {
+      peptide: editingPeptide || newPeptideTemplate(),
+      isNew: creating,
+      onSave: handleSave,
+      onCancel: () => {
+        setEditingId(null);
+        setCreating(false);
+      },
+      onDelete: handleDelete
+    }
+  ));
+}
+ReactDOM.createRoot(document.getElementById("root")).render(/* @__PURE__ */ React.createElement(App, null));
+
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
+
+</script>
+</body>
+</html>
